@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Guía de Certificación — Diseño de Cursos en Línea</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1c2430;
+    --paper:#f3efe4;
+    --paper2:#eae3d2;
+    --navy:#182848;
+    --navy-light:#2c3f6b;
+    --gold:#c79a2b;
+    --gold-light:#e3c264;
+    --teal:#3d6b6b;
+    --success:#3f7d4f;
+    --success-bg:#e4f0e6;
+    --error:#a8384a;
+    --error-bg:#f6e4e7;
+    --card-bg:#fffdf8;
+    --line:#d8cfb8;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{
+    font-family:'Fraunces',serif;
+  }
+  .label{
+    font-family:'IBM Plex Mono',monospace;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+  }
+  .app{
+    display:flex;
+    min-height:100vh;
+  }
+  /* SIDEBAR */
+  .sidebar{
+    width:260px;
+    flex-shrink:0;
+    background:var(--navy);
+    color:#f3efe4;
+    padding:28px 20px;
+    display:flex;
+    flex-direction:column;
+    gap:22px;
+  }
+  .brand{
+    border-bottom:1px solid rgba(255,255,255,.15);
+    padding-bottom:18px;
+  }
+  .brand .label{ color:var(--gold-light); font-size:11px; }
+  .brand h1{
+    font-size:21px;
+    margin:8px 0 0;
+    line-height:1.25;
+    font-weight:600;
+  }
+  .seal{
+    width:100%;
+    aspect-ratio:1;
+    max-width:180px;
+    margin:6px auto 0;
+    position:relative;
+  }
+  .seal svg{ width:100%; height:100%; }
+  .seal-label{
+    text-align:center;
+    font-size:11px;
+    margin-top:6px;
+    color:#cfd6e6;
+  }
+  nav{ display:flex; flex-direction:column; gap:4px; }
+  .nav-item{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:10px 12px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:14px;
+    color:#d9deec;
+    border:1px solid transparent;
+    transition:background .15s ease;
+  }
+  .nav-item:hover{ background:rgba(255,255,255,.06); }
+  .nav-item.active{
+    background:rgba(199,154,43,.16);
+    border-color:rgba(199,154,43,.4);
+    color:#fff;
+  }
+  .nav-dot{
+    width:8px;height:8px;border-radius:50%;
+    background:rgba(255,255,255,.25);
+    flex-shrink:0;
+  }
+  .nav-item.done .nav-dot{ background:var(--gold); }
+  .nav-num{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    opacity:.6;
+    width:16px;
+  }
+  .nav-footer{
+    margin-top:auto;
+    font-size:12px;
+    color:#9aa4c0;
+    line-height:1.5;
+    border-top:1px solid rgba(255,255,255,.12);
+    padding-top:14px;
+  }
+
+  /* MAIN */
+  main{
+    flex:1;
+    padding:40px 48px;
+    max-width:920px;
+  }
+  .view{ display:none; }
+  .view.active{ display:block; animation:fadein .25s ease; }
+  @keyframes fadein{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  .view-head{ margin-bottom:26px; }
+  .view-head .label{ color:var(--teal); font-size:12px; }
+  .view-head h2{ font-size:30px; margin:6px 0 8px; color:var(--navy); }
+  .view-head p{ font-size:15px; color:#4c5568; max-width:640px; line-height:1.6; margin:0; }
+
+  /* FLASHCARDS */
+  .cards-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(260px,1fr));
+    gap:16px;
+    margin-bottom:8px;
+  }
+  .flashcard{
+    perspective:1200px;
+    height:190px;
+    cursor:pointer;
+  }
+  .flashcard-inner{
+    position:relative;
+    width:100%; height:100%;
+    transition:transform .5s cubic-bezier(.2,.7,.3,1);
+    transform-style:preserve-3d;
+  }
+  .flashcard.flipped .flashcard-inner{ transform:rotateY(180deg); }
+  .face{
+    position:absolute; inset:0;
+    backface-visibility:hidden;
+    border-radius:10px;
+    padding:18px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    border:1px solid var(--line);
+    box-shadow:0 1px 2px rgba(24,40,72,.04);
+  }
+  .face.front{
+    background:var(--card-bg);
+  }
+  .face.front .label{ color:var(--gold); font-size:10px; margin-bottom:8px; }
+  .face.front h3{ font-size:19px; margin:0; color:var(--navy); line-height:1.3; }
+  .face.front .hint{ margin-top:auto; font-size:11px; color:#9a9280; }
+  .face.back{
+    background:var(--navy);
+    color:#eef1fa;
+    transform:rotateY(180deg);
+    font-size:13.5px;
+    line-height:1.55;
+  }
+  .face.back strong{ color:var(--gold-light); }
+
+  /* QUIZ */
+  .quiz-progress{
+    display:flex; align-items:center; gap:12px;
+    margin-bottom:22px;
+  }
+  .bar{
+    flex:1; height:6px; border-radius:4px; background:var(--paper2); overflow:hidden;
+  }
+  .bar-fill{
+    height:100%; background:var(--gold); width:0%; transition:width .3s ease;
+  }
+  .quiz-progress .label{ font-size:11px; color:#4c5568; white-space:nowrap; }
+
+  .qcard{
+    background:var(--card-bg);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:28px 30px;
+  }
+  .qcard .label{ font-size:11px; color:var(--teal); margin-bottom:10px; }
+  .qcard h3{ font-size:19px; margin:0 0 20px; color:var(--navy); line-height:1.4; font-weight:600; }
+  .options{ display:flex; flex-direction:column; gap:10px; }
+  .opt{
+    text-align:left;
+    padding:13px 16px;
+    border-radius:8px;
+    border:1px solid var(--line);
+    background:#fbf9f3;
+    cursor:pointer;
+    font-size:14.5px;
+    color:var(--ink);
+    font-family:inherit;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .opt:hover{ border-color:var(--teal); }
+  .opt.correct{ background:var(--success-bg); border-color:var(--success); color:#234b2d; }
+  .opt.wrong{ background:var(--error-bg); border-color:var(--error); color:#6b1f2b; }
+  .opt:disabled{ cursor:default; }
+  .tf-row{ display:flex; gap:12px; }
+  .tf-row .opt{ flex:1; text-align:center; font-weight:600; }
+
+  .feedback{
+    margin-top:18px;
+    padding:14px 16px;
+    border-radius:8px;
+    font-size:13.5px;
+    line-height:1.55;
+    display:none;
+  }
+  .feedback.show{ display:block; }
+  .feedback.ok{ background:var(--success-bg); color:#234b2d; }
+  .feedback.bad{ background:var(--error-bg); color:#6b1f2b; }
+
+  .qnav{ display:flex; justify-content:flex-end; margin-top:20px; }
+  .btn{
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:14px;
+    padding:11px 22px;
+    border-radius:8px;
+    border:none;
+    cursor:pointer;
+    background:var(--navy);
+    color:#fff;
+  }
+  .btn:disabled{ opacity:.35; cursor:not-allowed; }
+  .btn.secondary{ background:transparent; border:1px solid var(--navy); color:var(--navy); }
+
+  /* RESULTS */
+  .results{ text-align:center; padding:20px 0; }
+  .score-ring{ width:180px; margin:0 auto 20px; }
+  .results h2{ font-size:26px; color:var(--navy); margin:0 0 6px; }
+  .results .verdict{ font-size:15px; margin-bottom:22px; }
+  .verdict.pass{ color:var(--success); font-weight:600; }
+  .verdict.fail{ color:var(--error); font-weight:600; }
+  .review-list{ text-align:left; margin-top:26px; display:flex; flex-direction:column; gap:10px; }
+  .review-item{
+    border:1px solid var(--line); border-radius:8px; padding:12px 16px; font-size:13px;
+  }
+  .review-item.wrong{ border-color:var(--error); background:var(--error-bg); }
+  .review-item .qtxt{ font-weight:600; margin-bottom:4px; }
+  .actions{ display:flex; gap:10px; justify-content:center; margin-top:24px; }
+
+  @media (max-width: 760px){
+    .app{ flex-direction:column; }
+    .sidebar{ width:100%; flex-direction:row; flex-wrap:wrap; align-items:center; padding:18px; }
+    .seal{ display:none; }
+    nav{ flex-direction:row; flex-wrap:wrap; }
+    main{ padding:24px; }
+    .nav-footer{ display:none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="label">Estándar CONOCER</div>
+      <h1>Diseño y Facilitación<br>de Cursos en Línea</h1>
+      <div class="seal" id="sealWrap"></div>
+      <div class="seal-label" id="sealLabel">0 / 5 módulos dominados</div>
+    </div>
+    <nav id="nav"></nav>
+    <div class="nav-footer">Estudia cada módulo con las tarjetas y luego preséntate a la evaluación final para acreditar el estándar.</div>
+  </aside>
+
+  <main id="main"></main>
+</div>
+
+<script>
+/* ---------------- DATA ---------------- */
+const modules = [
+  {
+    id:"m1", title:"Fundamentos y Planeación de Proyectos",
+    intro:"La base de todo curso en línea exitoso: los principios de administración de proyectos que exige el CONOCER.",
+    cards:[
+      {t:"Proyecto", b:"Conjunto de <strong>actividades articuladas entre sí</strong>, cuya finalidad es producir bienes o servicios que satisfagan necesidades o resuelvan problemas, dentro de los límites de un presupuesto, periodo o criterios dados."},
+      {t:"Objetivo", b:"El <strong>propósito central</strong> del proyecto; marca el rumbo de todas las acciones que se emprenden."},
+      {t:"Planificar un proyecto", b:"Diseñar acciones orientadas a la consecución de propósitos, procurando <strong>utilizar racionalmente los recursos disponibles</strong>."},
+      {t:"Cronograma", b:"Herramienta que organiza todas las actividades <strong>con base en el tiempo y sus dependencias</strong>, definiendo con exactitud fecha de inicio y fin de cada una."},
+      {t:"Guía de actividades y contenidos", b:"Instrumento que desglosa actividades y contenidos en unidades: temas, evaluaciones diagnósticas, ejercicios, cuestionarios y tareas, con sus fechas previstas."}
+    ]
+  },
+  {
+    id:"m2", title:"Naturaleza de la Formación en Línea",
+    intro:"Distingue lo que verdaderamente define a la educación virtual frente a paradigmas tradicionales.",
+    cards:[
+      {t:"Interacción y comunicación", b:"Pilar clave: <strong>intercambio de ideas y experiencias</strong> que permite comunicación efectiva entre alumno e instructor."},
+      {t:"Aplicación práctica", b:"El curso debe permitir <strong>aplicar y experimentar</strong> lo aprendido, exponiendo al alumno a situaciones similares a la práctica real."},
+      {t:"Seguridad y confiabilidad", b:"El entorno virtual debe ser un sistema <strong>seguro y confiable</strong> para adquirir conocimientos, expresarse, comunicarse y medir logros."},
+      {t:"⚠ Lo que NO es formación en línea idónea", b:"La <strong>distribución de información parcializada</strong> o la evaluación mediante versiones tradicionales <em>no</em> cumplen el estándar."},
+      {t:"Reactivo falso #1", b:"'El diseño instruccional es una creación general para el mantenimiento de situaciones' → <strong>marcado FALSO</strong> en la rúbrica oficial."},
+      {t:"Reactivo falso #2", b:"'Planear es alcanzar metas haciendo realidad un proyecto' (definición simplista) → <strong>marcado FALSO</strong>."},
+      {t:"Reactivo falso #3", b:"'La teoría constructivista pretende prácticas de la vida real con instrucción significativa' (redacción exacta) → <strong>marcado FALSO</strong>."}
+    ]
+  },
+  {
+    id:"m3", title:"Teorías del Aprendizaje",
+    intro:"Los marcos teóricos que sustentan el aprendizaje en entornos digitales.",
+    cards:[
+      {t:"Conductista", b:"Sustenta los <strong>cambios observables de la conducta</strong>. Se enfoca en la repetición de patrones hasta que se automatizan."},
+      {t:"Cognitivista", b:"Se basa en <strong>procesos internos</strong> detrás de los cambios de conducta: adquisición de destrezas, razonamiento y conceptos."},
+      {t:"Constructivista", b:"El alumno <strong>construye su propio conocimiento</strong> según sus necesidades, intereses y ritmo, al interactuar con el entorno."},
+      {t:"Conectivismo", b:"Surge del <strong>impacto de la tecnología</strong>: integra principios del caos; el reto es descubrir <strong>patrones escondidos</strong> en significados existentes."},
+      {t:"Teoría / Enfoque Instruccional", b:"Proceso integral de <strong>planeación, diseño, implementación y evaluación</strong> de una experiencia formativa, considerando sistemáticamente todos los aspectos de la clase."}
+    ]
+  },
+  {
+    id:"m4", title:"Herramientas Tecnológicas",
+    intro:"Clasificadas según su función de interacción y su presencialidad temporal: sincrónicas (comunicación) y asincrónicas (colaboración/contenido).",
+    cards:[
+      {t:"Sala de Chat · sincrónica", b:"Comunicación escrita entre varias personas; permite iniciar <strong>salas privadas</strong> entre menos usuarios."},
+      {t:"Mensajería instantánea · sincrónica", b:"Comunicación en <strong>tiempo real</strong>, basada exclusivamente en <strong>texto</strong>."},
+      {t:"Navegador Web", b:"Software que permite <strong>explorar, visualizar y visitar</strong> páginas de sitios en la red."},
+      {t:"URL", b:"Medio estándar para la <strong>identificación y localización</strong> de direcciones de Internet."},
+      {t:"Blog · asincrónica", b:"Recopila <strong>cronológicamente</strong> textos o artículos; los lectores comentan y el autor puede responder."},
+      {t:"Wiki · asincrónica", b:"Permite la <strong>edición colaborativa</strong> de contenidos, con restricciones mínimas de participación."},
+      {t:"Foro · asincrónica", b:"Medio ideal para publicar mensajes y mantener <strong>discusiones públicas</strong> sobre información u opiniones."},
+      {t:"Correo Electrónico · asincrónica", b:"Permite el <strong>intercambio de mensajes</strong> y un <strong>registro ordenado</strong> de la información compartida."}
+    ]
+  },
+  {
+    id:"m5", title:"Marco Legal y Derechos de Autor",
+    intro:"Respeto irrestricto a la propiedad intelectual al desarrollar contenidos digitales.",
+    cards:[
+      {t:"Derecho de Autor", b:"Facultad <strong>exclusiva</strong> del creador intelectual para explotar las obras de su autoría."},
+      {t:"Plagio", b:"Uso de información de alguna fuente <strong>sin dar crédito</strong> de dónde se obtuvo originalmente."},
+      {t:"Piratería", b:"<strong>Reproducción y distribución</strong> de copias protegidas, su transmisión al público o puesta a disposición en redes, <strong>sin autorización</strong> del propietario legítimo."},
+      {t:"Uso Legítimo (Fair Use)", b:"Doctrina que permite un <strong>uso limitado</strong> de material protegido <strong>sin necesidad de permiso explícito</strong> del creador."}
+    ]
+  }
+];
+
+const quiz = [
+  {mod:1, type:"tf", q:"Un proyecto se define como el conjunto de actividades que se proponen realizar de manera articulada entre sí.", a:true, exp:"Correcto: así lo define el Módulo 1, con el fin de producir bienes o servicios dentro de límites de presupuesto y tiempo."},
+  {mod:1, type:"mc", q:"¿Qué herramienta organiza las actividades del proyecto con base en el tiempo y sus dependencias?", opts:["Objetivo","Cronograma","Guía de actividades y contenidos","Plan de negocio"], a:1, exp:"El cronograma define con exactitud fecha de inicio y fin de cada actividad."},
+  {mod:1, type:"mc", q:"¿Cuál instrumento desglosa actividades y contenidos en unidades, incluyendo evaluaciones diagnósticas y tareas?", opts:["Cronograma","Objetivo del curso","Guía de actividades y contenidos","Manual del instructor"], a:2, exp:"La guía de actividades y contenidos detalla temas, evaluaciones, ejercicios, cuestionarios y tareas."},
+  {mod:1, type:"tf", q:"El objetivo marca el rumbo de todas las acciones de un proyecto.", a:true, exp:"Correcto, es el propósito central del proyecto."},
+  {mod:1, type:"mc", q:"Planificar un proyecto consiste principalmente en:", opts:["Diseñar acciones orientadas a los propósitos, usando racionalmente los recursos disponibles","Definir el presupuesto final del curso","Elaborar el examen de acreditación","Contratar al equipo docente"], a:0, exp:"Esa es la definición formal de 'planificar un proyecto' en el Módulo 1."},
+
+  {mod:2, type:"mc", q:"¿Cuál de las siguientes NO corresponde a los estándares idóneos de la formación en línea?", opts:["La interacción y comunicación efectiva entre alumno e instructor","La aplicación y experimentación de lo aprendido","La distribución de información puramente parcializada","Un entorno seguro y confiable"], a:2, exp:"La nota de examen del Módulo 2 señala que la distribución parcializada o la evaluación tradicional no cumplen el estándar."},
+  {mod:2, type:"tf", q:"El entorno virtual debe ser un sistema seguro y confiable donde el alumno pueda medir sus logros.", a:true, exp:"Correcto, es una de las características esenciales."},
+  {mod:2, type:"tf", q:"Diseñar un curso implica planeación, reflexión y evaluación constante.", a:true, exp:"Verdadero según la rúbrica oficial del Módulo 2."},
+  {mod:2, type:"tf", q:"La teoría cognoscitivista es una de las corrientes psicológicas con influencia directa en el diseño instruccional.", a:true, exp:"Verdadero según la rúbrica oficial."},
+  {mod:2, type:"tf", q:"El diseño instruccional es 'una creación general para el mantenimiento de situaciones'.", a:false, exp:"Falso: esta premisa está catalogada como FALSA en la rúbrica oficial."},
+  {mod:2, type:"tf", q:"Planear es 'alcanzar metas haciendo realidad un proyecto'.", a:false, exp:"Falso: esta definición simplista está catalogada como FALSA en la rúbrica oficial."},
+  {mod:2, type:"tf", q:"'El uso de la teoría constructivista en el diseño pretende prácticas de la vida real con instrucción significativa' (redacción exacta del reactivo).", a:false, exp:"Falso: bajo esa redacción exacta, el reactivo está catalogado como FALSO."},
+
+  {mod:3, type:"mc", q:"¿Qué teoría se enfoca en la repetición de patrones de conducta hasta que se realizan de manera automática?", opts:["Cognitivista","Conductista","Constructivista","Conectivismo"], a:1, exp:"La teoría conductista sustenta los cambios observables de la conducta mediante repetición."},
+  {mod:3, type:"mc", q:"¿Qué teoría centra su estudio en la adquisición de destrezas, razonamiento y conceptos, a partir de procesos internos?", opts:["Conductista","Cognitivista","Conectivismo","Instruccional"], a:1, exp:"La teoría cognitivista observa cambios internos como indicadores de lo que ocurre en la mente del que aprende."},
+  {mod:3, type:"mc", q:"¿Qué teoría postula que el alumno construye su propio conocimiento según sus necesidades e intereses?", opts:["Constructivista","Conductista","Conectivismo","Cognitivista"], a:0, exp:"El aprendizaje se consolida cuando el estudiante elabora activamente su propio conocimiento."},
+  {mod:3, type:"mc", q:"¿Qué teoría integra los principios del caos y busca patrones escondidos en significados existentes?", opts:["Constructivista","Cognitivista","Conectivismo","Conductista"], a:2, exp:"El conectivismo surge del impacto de la tecnología en el aprendizaje."},
+  {mod:3, type:"mc", q:"¿Qué se define como el proceso integral de planeación, diseño, implementación y evaluación de una experiencia formativa?", opts:["Teoría conductista","Teoría/Enfoque instruccional","Teoría constructivista","Cronograma"], a:1, exp:"El enfoque instruccional exige considerar sistemáticamente todos los aspectos de la clase."},
+  {mod:3, type:"tf", q:"El conectivismo surge directamente del impacto de la tecnología en el aprendizaje.", a:true, exp:"Correcto, según el Módulo 3."},
+
+  {mod:4, type:"mc", q:"¿Qué herramienta permite iniciar salas privadas entre un menor número de usuarios?", opts:["Foro","Sala de chat","Wiki","Correo electrónico"], a:1, exp:"La sala de chat permite comunicación escrita grupal y salas privadas."},
+  {mod:4, type:"mc", q:"¿Qué herramienta es comunicación en tiempo real basada exclusivamente en texto?", opts:["Mensajería instantánea","Blog","Foro","Navegador web"], a:0, exp:"La mensajería instantánea es sincrónica y solo de texto."},
+  {mod:4, type:"mc", q:"¿Qué elemento es el medio estándar para identificar y localizar direcciones en la Web?", opts:["Wiki","Blog","URL","Foro"], a:2, exp:"El URL identifica y localiza direcciones de Internet."},
+  {mod:4, type:"mc", q:"¿Qué herramienta recopila cronológicamente textos o artículos, permitiendo comentarios de los lectores?", opts:["Blog","Wiki","Sala de chat","Correo electrónico"], a:0, exp:"El blog organiza artículos cronológicamente con comentarios de lectores."},
+  {mod:4, type:"mc", q:"¿Qué herramienta permite la edición colaborativa de contenidos con restricciones mínimas de participación?", opts:["Foro","Wiki","Mensajería instantánea","Navegador web"], a:1, exp:"La wiki permite editar contenidos colaborativamente sin requerir ser experto."},
+  {mod:4, type:"mc", q:"¿Qué medio asincrónico es ideal para publicar mensajes y mantener discusiones públicas?", opts:["Foro","Sala de chat","Mensajería instantánea","URL"], a:0, exp:"El foro sostiene discusiones públicas asincrónicas."},
+  {mod:4, type:"tf", q:"El correo electrónico es un sistema de comunicación sincrónico.", a:false, exp:"Falso: el correo electrónico es un sistema ASINCRÓNICO que permite un registro ordenado de la información."},
+
+  {mod:5, type:"mc", q:"¿Qué concepto es la facultad exclusiva del creador intelectual para explotar sus obras?", opts:["Plagio","Derecho de autor","Piratería","Fair use"], a:1, exp:"El derecho de autor otorga la facultad exclusiva de explotación de la obra."},
+  {mod:5, type:"mc", q:"¿Qué concepto es usar información de una fuente sin dar crédito de su origen?", opts:["Piratería","Fair use","Plagio","Derecho de autor"], a:2, exp:"El plagio es no dar crédito de la fuente original de la información usada."},
+  {mod:5, type:"mc", q:"¿Qué concepto implica reproducir y distribuir copias protegidas sin autorización del propietario legítimo?", opts:["Plagio","Piratería","Fair use","Cronograma"], a:1, exp:"La piratería incluye reproducción, distribución y puesta a disposición en redes sin autorización."},
+  {mod:5, type:"mc", q:"¿Qué doctrina permite un uso limitado de material protegido sin necesidad de permiso explícito del creador?", opts:["Plagio","Derecho de autor","Uso legítimo (Fair Use)","Piratería"], a:2, exp:"El fair use es esa doctrina jurídica de uso limitado sin permiso explícito."},
+  {mod:5, type:"tf", q:"La piratería incluye la puesta a disposición de obras en redes de comunicación en línea sin autorización de los propietarios legítimos.", a:true, exp:"Correcto, según la definición del Módulo 5."}
+];
+
+const PASS_THRESHOLD = 0.8;
+
+/* ---------------- STATE ---------------- */
+let currentView = "m1";
+let masteredModules = new Set();
+let quizState = { idx:0, answers:[], answered:false };
+
+/* ---------------- RENDER: SIDEBAR ---------------- */
+function renderNav(){
+  const nav = document.getElementById("nav");
+  nav.innerHTML = "";
+  modules.forEach((m,i)=>{
+    const item = document.createElement("div");
+    item.className = "nav-item" + (currentView===m.id?" active":"") + (masteredModules.has(m.id)?" done":"");
+    item.innerHTML = `<span class="nav-num">0${i+1}</span><span class="nav-dot"></span><span>${m.title}</span>`;
+    item.onclick = ()=>{ currentView = m.id; render(); };
+    nav.appendChild(item);
+  });
+  const qitem = document.createElement("div");
+  qitem.className = "nav-item" + (currentView==="quiz"?" active":"");
+  qitem.style.marginTop = "10px";
+  qitem.style.borderTop = "1px solid rgba(255,255,255,.12)";
+  qitem.style.paddingTop = "14px";
+  qitem.innerHTML = `<span class="nav-num">✓</span><span class="nav-dot"></span><span>Evaluación final</span>`;
+  qitem.onclick = ()=>{ currentView = "quiz"; quizState = {idx:0, answers:[], answered:false}; render(); };
+  nav.appendChild(qitem);
+
+  document.getElementById("sealLabel").textContent = `${masteredModules.size} / 5 módulos dominados`;
+  renderSeal();
+}
+
+function renderSeal(){
+  const pct = masteredModules.size / 5;
+  const r = 70, c = 2*Math.PI*r;
+  document.getElementById("sealWrap").innerHTML = `
+  <svg viewBox="0 0 180 180">
+    <circle cx="90" cy="90" r="${r}" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="10"/>
+    <circle cx="90" cy="90" r="${r}" fill="none" stroke="#c79a2b" stroke-width="10"
+      stroke-dasharray="${c}" stroke-dashoffset="${c*(1-pct)}" stroke-linecap="round"
+      transform="rotate(-90 90 90)" style="transition:stroke-dashoffset .4s ease"/>
+    <text x="90" y="82" text-anchor="middle" fill="#f3efe4" font-family="Fraunces, serif" font-size="34" font-weight="600">${masteredModules.size}</text>
+    <text x="90" y="104" text-anchor="middle" fill="#cfd6e6" font-family="IBM Plex Mono, monospace" font-size="11">DE 5</text>
+  </svg>`;
+}
+
+/* ---------------- RENDER: MODULE VIEW ---------------- */
+function renderModule(m){
+  const main = document.getElementById("main");
+  main.innerHTML = `
+    <div class="view active">
+      <div class="view-head">
+        <div class="label">Módulo ${modules.indexOf(m)+1}</div>
+        <h2>${m.title}</h2>
+        <p>${m.intro}</p>
+      </div>
+      <div class="cards-grid" id="cardsGrid"></div>
+      <div style="margin-top:22px;">
+        <button class="btn" id="masterBtn">${masteredModules.has(m.id) ? "✓ Módulo dominado" : "Marcar módulo como dominado"}</button>
+      </div>
+    </div>`;
+  const grid = document.getElementById("cardsGrid");
+  m.cards.forEach(c=>{
+    const card = document.createElement("div");
+    card.className = "flashcard";
+    card.innerHTML = `
+      <div class="flashcard-inner">
+        <div class="face front">
+          <div class="label">Término</div>
+          <h3>${c.t}</h3>
+          <div class="hint">Toca para ver la definición →</div>
+        </div>
+        <div class="face back">${c.b}</div>
+      </div>`;
+    card.onclick = ()=> card.classList.toggle("flipped");
+    grid.appendChild(card);
+  });
+  document.getElementById("masterBtn").onclick = ()=>{
+    masteredModules.add(m.id);
+    renderNav();
+    document.getElementById("masterBtn").textContent = "✓ Módulo dominado";
+  };
+}
+
+/* ---------------- RENDER: QUIZ ---------------- */
+function renderQuiz(){
+  const main = document.getElementById("main");
+  const total = quiz.length;
+
+  if(quizState.idx >= total){
+    renderResults();
+    return;
+  }
+
+  const q = quiz[quizState.idx];
+  const options = q.type === "tf" ? ["Verdadero","Falso"] : q.opts;
+  const pct = Math.round((quizState.idx/total)*100);
+
+  main.innerHTML = `
+    <div class="view active">
+      <div class="view-head">
+        <div class="label">Evaluación final</div>
+        <h2>Acreditación del estándar</h2>
+        <p>Responde las ${total} preguntas. Necesitas ${Math.round(PASS_THRESHOLD*100)}% o más para acreditar.</p>
+      </div>
+      <div class="quiz-progress">
+        <div class="bar"><div class="bar-fill" style="width:${pct}%"></div></div>
+        <div class="label">Pregunta ${quizState.idx+1} / ${total}</div>
+      </div>
+      <div class="qcard">
+        <div class="label">Módulo ${q.mod}</div>
+        <h3>${q.q}</h3>
+        <div class="options ${q.type==='tf' ? 'tf-row' : ''}" id="opts"></div>
+        <div class="feedback" id="feedback"></div>
+        <div class="qnav">
+          <button class="btn" id="nextBtn" disabled>Siguiente</button>
+        </div>
+      </div>
+    </div>`;
+
+  const optsWrap = document.getElementById("opts");
+  options.forEach((label, i)=>{
+    const btn = document.createElement("button");
+    btn.className = "opt";
+    btn.textContent = label;
+    btn.onclick = ()=> selectAnswer(i, q, btn);
+    optsWrap.appendChild(btn);
+  });
+}
+
+function selectAnswer(i, q, btnEl){
+  if(quizState.answered) return;
+  quizState.answered = true;
+  const correctIdx = q.type === "tf" ? (q.a ? 0 : 1) : q.a;
+  const isCorrect = i === correctIdx;
+  quizState.answers.push({ q, chosen:i, correctIdx, isCorrect });
+
+  [...document.querySelectorAll(".opt")].forEach((el, idx)=>{
+    el.disabled = true;
+    if(idx === correctIdx) el.classList.add("correct");
+    if(idx === i && !isCorrect) el.classList.add("wrong");
+  });
+
+  const fb = document.getElementById("feedback");
+  fb.classList.add("show", isCorrect ? "ok" : "bad");
+  fb.textContent = (isCorrect ? "Correcto. " : "Incorrecto. ") + q.exp;
+
+  document.getElementById("nextBtn").disabled = false;
+  document.getElementById("nextBtn").onclick = ()=>{
+    quizState.idx++;
+    quizState.answered = false;
+    renderQuiz();
+  };
+}
+
+function renderResults(){
+  const main = document.getElementById("main");
+  const correct = quizState.answers.filter(a=>a.isCorrect).length;
+  const total = quiz.length;
+  const pct = correct/total;
+  const passed = pct >= PASS_THRESHOLD;
+
+  const byModule = {};
+  quizState.answers.forEach(a=>{
+    byModule[a.q.mod] = byModule[a.q.mod] || {correct:0,total:0};
+    byModule[a.q.mod].total++;
+    if(a.isCorrect) byModule[a.q.mod].correct++;
+  });
+
+  const wrongItems = quizState.answers.filter(a=>!a.isCorrect);
+
+  main.innerHTML = `
+    <div class="view active">
+      <div class="results">
+        <div class="label" style="color:var(--teal)">Resultado final</div>
+        <h2 style="margin-top:8px;">${correct} de ${total} respuestas correctas (${Math.round(pct*100)}%)</h2>
+        <div class="verdict ${passed ? 'pass':'fail'}">
+          ${passed ? "✓ Nivel suficiente para presentar la evaluación oficial" : "Aún no alcanzas el " + Math.round(PASS_THRESHOLD*100) + "% recomendado — repasa y vuelve a intentar"}
+        </div>
+        <div style="display:flex; justify-content:center; gap:14px; flex-wrap:wrap; margin-bottom:10px;">
+          ${Object.entries(byModule).map(([mod,d])=>`
+            <div style="border:1px solid var(--line); border-radius:8px; padding:10px 16px; font-size:13px;">
+              <div class="label" style="color:var(--teal); font-size:10px;">Módulo ${mod}</div>
+              <div style="font-weight:600; color:var(--navy);">${d.correct}/${d.total}</div>
+            </div>`).join("")}
+        </div>
+
+        ${wrongItems.length ? `
+        <div class="review-list">
+          <div class="label" style="color:var(--navy); margin-bottom:4px;">Para repasar</div>
+          ${wrongItems.map(w=>`
+            <div class="review-item wrong">
+              <div class="qtxt">${w.q.q}</div>
+              <div>${w.q.exp}</div>
+            </div>`).join("")}
+        </div>` : `<p style="color:var(--success); font-weight:600;">Sin errores — dominio completo del contenido.</p>`}
+
+        <div class="actions">
+          <button class="btn secondary" id="retryBtn">Reintentar evaluación</button>
+          <button class="btn" id="backBtn">Volver a los módulos</button>
+        </div>
+      </div>
+    </div>`;
+
+  document.getElementById("retryBtn").onclick = ()=>{
+    quizState = {idx:0, answers:[], answered:false};
+    renderQuiz();
+  };
+  document.getElementById("backBtn").onclick = ()=>{
+    currentView = "m1";
+    render();
+  };
+}
+
+/* ---------------- MAIN RENDER ---------------- */
+function render(){
+  renderNav();
+  if(currentView === "quiz"){
+    renderQuiz();
+  } else {
+    const m = modules.find(mm=>mm.id===currentView);
+    renderModule(m);
+  }
+}
+
+render();
+</script>
+</body>
+</html>
